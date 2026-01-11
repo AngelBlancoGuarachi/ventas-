@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>EL MALA COPA | Gestión Pro</title>
+    <style>
+        :root {
+            --bg-body: #050505;
+            --bg-card: #0f0f0f;
+            --gold-main: #D4AF37;
+            --text-primary: #FFFFFF;
+            --text-secondary: #AAAAAA;
+            --border-subtle: 1px solid rgba(255, 255, 255, 0.1);
+            --safe-bottom: env(safe-area-inset-bottom, 20px);
+        }
+
+        /* Reset para pantalla completa */
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        
+        html, body { 
+            height: 100%; 
+            width: 100%; 
+            overflow: hidden; 
+            position: fixed; 
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            font-size: 1.45rem; 
+            line-height: 1.4;
+        }
+
+        #app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            height: 100dvh;
+        }
+
+        header {
+            padding: 20px 20px 15px;
+            background: #000;
+            border-bottom: var(--border-subtle);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        main { 
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px 15px 180px; 
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Contenedor de Búsqueda con X Roja */
+        .search-container {
+            position: relative;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .search-container input {
+            padding-right: 50px; /* Espacio para la X */
+        }
+
+        .clear-btn {
+            position: absolute;
+            right: 15px;
+            color: #ff4444;
+            font-size: 1.8rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: none; /* Oculto por defecto */
+            user-select: none;
+        }
+
+        .card { background: var(--bg-card); border: var(--border-subtle); border-radius: 20px; padding: 22px; margin-bottom: 22px; }
+        
+        button { cursor: pointer; border: none; border-radius: 14px; font-weight: 700; font-size: 1.2rem; transition: 0.2s; }
+        .btn-gold { background: var(--gold-main); color: #000; padding: 18px; width: 100%; text-transform: uppercase; }
+        .btn-outline { background: transparent; border: 1px solid #444; color: white; padding: 18px; width: 100%; font-size: 1.1rem; }
+        
+        input { background: #151515; border: var(--border-subtle); color: white; padding: 18px; border-radius: 14px; width: 100%; font-size: 1.45rem; }
+
+        /* VENDER */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 12px;
+        }
+
+        .prod-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            overflow: hidden;
+            border: var(--border-subtle);
+        }
+        .prod-card img { width: 100%; aspect-ratio: 1; object-fit: cover; background: #111; display: block; }
+        .prod-info { padding: 10px; }
+        .prod-name { font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .prod-price { color: var(--gold-main); font-weight: 800; font-size: 1.25rem; }
+
+        /* STOCK */
+        .stock-list { display: flex; flex-direction: column; gap: 12px; }
+        .stock-item {
+            background: var(--bg-card);
+            border: var(--border-subtle);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            gap: 15px;
+        }
+        .stock-item img { width: 85px; height: 85px; border-radius: 12px; object-fit: cover; }
+        .stock-details { flex: 1; }
+        .stock-meta { font-size: 1.1rem; color: #888; margin-top: 5px; }
+        .stock-badge { 
+            background: #222; padding: 8px 14px; border-radius: 12px; font-size: 1.3rem; font-weight: bold;
+            min-width: 60px; text-align: center;
+        }
+
+        /* NAVEGACIÓN INFERIOR */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #0a0a0a;
+            border-top: var(--border-subtle);
+            display: flex;
+            padding: 12px 0 calc(12px + var(--safe-bottom));
+            z-index: 500;
+        }
+        .nav-btn { color: #555; text-align: center; font-size: 1rem; flex: 1; font-weight: 600; display: flex; flex-direction: column; align-items: center; }
+        .nav-btn.active { color: var(--gold-main); }
+        .nav-btn svg { width: 32px; height: 32px; margin-bottom: 4px; }
+
+        /* MODALES */
+        .modal {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.96);
+            display: none; align-items: center; justify-content: center; z-index: 1000; padding: 15px;
+        }
+        .modal.active { display: flex; }
+        .modal-content { 
+            background: #111; width: 100%; max-width: 450px; padding: 25px; 
+            border-radius: 30px; border: 1px solid #333; max-height: 85vh; overflow-y: auto;
+        }
+
+        .hidden { display: none !important; }
+        .text-xl { font-size: 2rem; font-weight: 900; }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    <header>
+        <div>
+            <h1 style="font-size: 1.6rem; color: var(--gold-main);">EL MALA COPA</h1>
+            <p id="page-subtitle" style="font-size: 1.1rem; color: #666;">VENTAS</p>
+        </div>
+        <div style="text-align: right;">
+            <div id="header-income" class="text-xl">0.00</div>
+            <div style="font-size: 0.9rem; color: #555;">BS HOY</div>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <!-- SECCIÓN VENDER -->
+        <section id="sec-vender">
+            <div class="search-container">
+                <input type="text" id="search-vender" placeholder="🔍 Buscar producto..." oninput="handleSearch('vender')">
+                <span id="clear-vender" class="clear-btn" onclick="clearSearch('vender')">✕</span>
+            </div>
+            <div id="grid-vender" class="product-grid"></div>
+        </section>
+
+        <!-- SECCIÓN STOCK -->
+        <section id="sec-stock" class="hidden">
+            <button class="btn-gold" onclick="openProductModal()" style="margin-bottom: 25px;">+ NUEVO PRODUCTO</button>
+            <div class="search-container">
+                <input type="text" id="search-stock" placeholder="🔍 Buscar inventario..." oninput="handleSearch('stock')">
+                <span id="clear-stock" class="clear-btn" onclick="clearSearch('stock')">✕</span>
+            </div>
+            <div id="grid-stock" class="stock-list"></div>
+        </section>
+
+        <!-- SECCIÓN CAJA -->
+        <section id="sec-stats" class="hidden">
+            <div class="card" style="text-align: center;">
+                <p style="font-size: 1.2rem; color: #888; margin-bottom: 8px;">EFECTIVO TOTAL</p>
+                <h2 id="stat-income" style="font-size: 4rem; color: var(--gold-main); line-height: 1;">0.00</h2>
+                <div style="display: flex; justify-content: space-around; margin-top: 25px; padding-top: 25px; border-top: 1px solid #222;">
+                    <div>
+                        <p style="font-size: 1rem; color: #666;">NETO</p>
+                        <p id="stat-profit" style="color: #4ade80; font-weight: 800; font-size: 1.6rem;">0.00</p>
+                    </div>
+                    <div>
+                        <p style="font-size: 1rem; color: #666;">VENDIDOS</p>
+                        <p id="stat-count" style="font-weight: 800; font-size: 1.6rem;">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: 15px; font-size: 1.4rem; border-left: 4px solid var(--gold-main); padding-left: 12px;">HISTORIAL DE CIERRES</h3>
+                <div id="closures-list" style="max-height: 300px; overflow-y: auto;"></div>
+            </div>
+
+            <div style="margin-top: 30px;">
+                <button class="btn-gold" onclick="confirmCloseBox()" style="background: #991b1b; color: white; padding: 25px; font-size: 1.5rem;">
+                    CERRAR CAJA Y REINICIAR
+                </button>
+            </div>
+            
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn-outline" onclick="exportJSON()">💾 EXPORTAR</button>
+                <button class="btn-outline" onclick="document.getElementById('import-file').click()">📂 IMPORTAR</button>
+                <input type="file" id="import-file" class="hidden" onchange="importJSON(event)">
+            </div>
+        </section>
+    </main>
+
+    <nav class="bottom-nav">
+        <div class="nav-btn active" id="btn-vender" onclick="nav('vender')">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+            Vender
+        </div>
+        <div class="nav-btn" id="btn-stock" onclick="nav('stock')">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M20 13h-7v7h7v-7zM7 13H2v7h5v-7zM20 3h-7v7h7V3zM7 3H2v7h5V3z"/></svg>
+            Stock
+        </div>
+        <div class="nav-btn" id="btn-stats" onclick="nav('stats')">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M10 20h4V4h-4v16zm-6 0h4v-8H4v8zM16 9v11h4V9h-4z"/></svg>
+            Caja
+        </div>
+    </nav>
+</div>
+
+<!-- MODAL PRODUCTO -->
+<div id="modal-product" class="modal">
+    <div class="modal-content">
+        <h2 id="modal-title" style="margin-bottom: 25px; color: var(--gold-main); text-align: center;">Producto</h2>
+        <div style="text-align: center; margin-bottom: 25px;">
+            <div style="width: 140px; height: 140px; background: #1a1a1a; margin: 0 auto; border-radius: 20px; border: 2px dashed #444; display: flex; align-items: center; justify-content: center; overflow: hidden;" onclick="document.getElementById('file-input').click()">
+                <img id="prev-img" style="width: 100%; height: 100%; object-fit: cover;" class="hidden">
+                <span id="prev-text" style="font-size: 1.1rem; color: #666;">+ FOTO</span>
+            </div>
+            <input type="file" id="file-input" class="hidden" accept="image/*">
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 15px;">
+            <input type="text" id="p-name" placeholder="Nombre del Producto">
+            <div style="display: flex; gap: 10px;">
+                <input type="number" id="p-cost" placeholder="Costo BS">
+                <input type="number" id="p-sell" placeholder="Venta BS">
+            </div>
+            <input type="number" id="p-stock" placeholder="Stock Inicial">
+        </div>
+        <div style="margin-top: 30px; display: flex; gap: 12px;">
+            <button class="btn-outline" onclick="closeModal('modal-product')" style="flex: 1;">CANCELAR</button>
+            <button class="btn-gold" onclick="saveProduct()" style="flex: 1.5;">GUARDAR</button>
+        </div>
+        <button id="btn-del" onclick="deleteProduct()" style="width: 100%; margin-top: 35px; color: #633; background: none;">ELIMINAR PRODUCTO</button>
+    </div>
+</div>
+
+<!-- MODAL VENTA -->
+<div id="modal-sale" class="modal">
+    <div class="modal-content" style="text-align: center;">
+        <h2 id="sale-title" style="color: var(--gold-main); font-size: 2.2rem; margin-bottom: 10px;">-</h2>
+        <p id="sale-info" style="margin-bottom: 30px; color: #777; font-size: 1.3rem;"></p>
+        <div style="margin-bottom: 35px;">
+            <p style="font-size: 1.2rem; color: #555; margin-bottom: 15px;">¿CANTIDAD A VENDER?</p>
+            <input type="number" id="sale-qty" value="1" min="1" style="text-align: center; font-size: 4rem; border: 2px solid var(--gold-main); height: 120px; background: #000; color: white;">
+        </div>
+        <div style="display: flex; gap: 15px;">
+            <button class="btn-outline" onclick="closeModal('modal-sale')" style="flex: 1; padding: 25px;">ATRÁS</button>
+            <button class="btn-gold" onclick="confirmSale()" style="flex: 1.5; padding: 25px;">VENDER</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ESTADO
+    let products = JSON.parse(localStorage.getItem('mc_p_v4') || '[]');
+    let sales = JSON.parse(localStorage.getItem('mc_s_v4') || '[]');
+    let closures = JSON.parse(localStorage.getItem('mc_c_v4') || '[]');
+    let currentEditId = null;
+    let currentSaleId = null;
+    let compressedImg = "";
+
+    // NAVEGACIÓN
+    function nav(id) {
+        document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('sec-' + id).classList.remove('hidden');
+        document.getElementById('btn-' + id).classList.add('active');
+        document.getElementById('page-subtitle').innerText = id.toUpperCase();
+        
+        document.getElementById('main-content').scrollTop = 0;
+
+        if(id === 'vender') renderVender();
+        if(id === 'stock') renderStock();
+        if(id === 'stats') updateStats();
+    }
+
+    // MANEJO DE BÚSQUEDA
+    function handleSearch(type) {
+        const input = document.getElementById('search-' + type);
+        const clearBtn = document.getElementById('clear-' + type);
+        
+        if (input.value.length > 0) {
+            clearBtn.style.display = 'block';
+        } else {
+            clearBtn.style.display = 'none';
+        }
+
+        if (type === 'vender') renderVender();
+        else renderStock();
+    }
+
+    function clearSearch(type) {
+        const input = document.getElementById('search-' + type);
+        input.value = "";
+        document.getElementById('clear-' + type).style.display = 'none';
+        
+        if (type === 'vender') renderVender();
+        else renderStock();
+        input.focus();
+    }
+
+    // RENDERIZADOS
+    function renderVender() {
+        const query = document.getElementById('search-vender').value.toLowerCase();
+        const container = document.getElementById('grid-vender');
+        container.innerHTML = "";
+        
+        products.filter(p => p.name.toLowerCase().includes(query)).forEach(p => {
+            const div = document.createElement('div');
+            div.className = "prod-card";
+            div.onclick = () => openSaleModal(p.id);
+            div.innerHTML = `
+                <img src="${p.img || ''}">
+                <div class="prod-info">
+                    <div class="prod-name">${p.name}</div>
+                    <div class="prod-price">${parseFloat(p.sell).toFixed(2)}</div>
+                    <div style="font-size:0.9rem; color:${p.stock < 3 ? '#ff6b6b':'#666'}">STK: ${p.stock}</div>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    function renderStock() {
+        const query = document.getElementById('search-stock').value.toLowerCase();
+        const container = document.getElementById('grid-stock');
+        container.innerHTML = "";
+        
+        products.filter(p => p.name.toLowerCase().includes(query)).forEach(p => {
+            const div = document.createElement('div');
+            div.className = "stock-item";
+            div.onclick = () => openProductModal(p.id);
+            div.innerHTML = `
+                <img src="${p.img || ''}">
+                <div class="stock-details">
+                    <div style="font-weight:800; font-size:1.3rem;">${p.name}</div>
+                    <div class="stock-meta">COSTO: ${p.cost} | VENTA: ${p.sell}</div>
+                </div>
+                <div class="stock-badge" style="color:${p.stock < 5 ? '#ff6b6b' : '#4ade80'}">${p.stock}</div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    // ACCIONES PRODUCTO
+    function openProductModal(id = null) {
+        currentEditId = id;
+        compressedImg = "";
+        document.getElementById('modal-product').classList.add('active');
+        const prevImg = document.getElementById('prev-img');
+        const prevTxt = document.getElementById('prev-text');
+        
+        if(id) {
+            const p = products.find(x => x.id === id);
+            document.getElementById('modal-title').innerText = "Editar Producto";
+            document.getElementById('p-name').value = p.name;
+            document.getElementById('p-cost').value = p.cost;
+            document.getElementById('p-sell').value = p.sell;
+            document.getElementById('p-stock').value = p.stock;
+            prevImg.src = p.img || "";
+            prevImg.classList.toggle('hidden', !p.img);
+            prevTxt.classList.toggle('hidden', !!p.img);
+            compressedImg = p.img || "";
+            document.getElementById('btn-del').classList.remove('hidden');
+        } else {
+            document.getElementById('modal-title').innerText = "Nuevo Producto";
+            ['p-name', 'p-cost', 'p-sell', 'p-stock'].forEach(i => document.getElementById(i).value = "");
+            prevImg.classList.add('hidden');
+            prevTxt.classList.remove('hidden');
+            document.getElementById('btn-del').classList.add('hidden');
+        }
+    }
+
+    function saveProduct() {
+        const n = document.getElementById('p-name').value.trim();
+        const c = parseFloat(document.getElementById('p-cost').value) || 0;
+        const s = parseFloat(document.getElementById('p-sell').value) || 0;
+        const k = parseInt(document.getElementById('p-stock').value) || 0;
+        if(!n) return;
+        const p = { id: currentEditId || Date.now(), name: n, cost: c, sell: s, stock: k, img: compressedImg };
+        if(currentEditId) products = products.map(x => x.id === currentEditId ? p : x);
+        else products.push(p);
+        save(); closeModal('modal-product'); renderStock();
+    }
+
+    function deleteProduct() {
+        if(confirm("¿Eliminar producto?")) {
+            products = products.filter(x => x.id !== currentEditId);
+            save(); closeModal('modal-product'); renderStock();
+        }
+    }
+
+    // ACCIONES VENTA
+    function openSaleModal(id) {
+        currentSaleId = id;
+        const p = products.find(x => x.id === id);
+        document.getElementById('sale-title').innerText = p.name;
+        document.getElementById('sale-info').innerText = `EXISTENCIA: ${p.stock}`;
+        document.getElementById('sale-qty').value = 1;
+        document.getElementById('modal-sale').classList.add('active');
+    }
+
+    function confirmSale() {
+        const q = parseInt(document.getElementById('sale-qty').value);
+        const p = products.find(x => x.id === currentSaleId);
+        if(q > p.stock || q <= 0) return alert("Cantidad inválida");
+        p.stock -= q;
+        sales.push({ id: Date.now(), pId: p.id, q, t: p.sell * q, pr: (p.sell - p.cost) * q, d: new Date().toISOString() });
+        save(); closeModal('modal-sale'); updateStats(); renderVender();
+    }
+
+    // CIERRE
+    function confirmCloseBox() {
+        if(sales.length === 0) return alert("Sin ventas hoy.");
+        if(!confirm("¿Cerrar caja hoy?")) return;
+        const inc = sales.reduce((a,b) => a + b.t, 0);
+        const pro = sales.reduce((a,b) => a + b.pr, 0);
+        closures.unshift({ id: Date.now(), period: new Date().toLocaleString(), total: inc, net: pro });
+        sales = [];
+        save(); updateStats();
+    }
+
+    function updateStats() {
+        const inc = sales.reduce((a,b) => a + b.t, 0);
+        const pro = sales.reduce((a,b) => a + b.pr, 0);
+        document.getElementById('header-income').innerText = inc.toFixed(2);
+        document.getElementById('stat-income').innerText = inc.toFixed(2);
+        document.getElementById('stat-profit').innerText = pro.toFixed(2);
+        document.getElementById('stat-count').innerText = sales.reduce((a,b) => a + b.q, 0);
+        document.getElementById('closures-list').innerHTML = closures.map(c => `
+            <div class="card" style="margin-bottom:10px; padding:15px;">
+                <div style="font-size:1rem; color:#555;">${c.period}</div>
+                <div style="display:flex; justify-content:space-between; margin-top:5px;">
+                    <b style="color:var(--gold-main)">${c.total.toFixed(2)} BS</b>
+                    <b style="color:#4ade80">NETO: ${c.net.toFixed(2)}</b>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // FOTOS Y DISCO - ULTRA DEFINICIÓN OPTIMIZADA
+    document.getElementById('file-input').onchange = (e) => {
+        const f = e.target.files[0];
+        const r = new FileReader();
+        r.readAsDataURL(f);
+        r.onload = (ev) => {
+            const i = new Image();
+            i.src = ev.target.result;
+            i.onload = () => {
+                const cv = document.createElement('canvas');
+                // Optimizamos a 600px para una nitidez superior en pantallas Retina/Modernas
+                const size = 600; 
+                cv.width = size; cv.height = size;
+                const ctx = cv.getContext('2d');
+                
+                // Algoritmo de suavizado de alta calidad
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                
+                // Dibujar con fondo negro para evitar transparencias pesadas
+                ctx.fillStyle = "#000";
+                ctx.fillRect(0, 0, size, size);
+                ctx.drawImage(i, 0, 0, size, size);
+                
+                // Calidad al 92% para un look "premium" sin sacrificar mucha memoria
+                compressedImg = cv.toDataURL('image/jpeg', 0.92);
+                
+                document.getElementById('prev-img').src = compressedImg;
+                document.getElementById('prev-img').classList.remove('hidden');
+                document.getElementById('prev-text').classList.add('hidden');
+            };
+        };
+    };
+
+    function save() {
+        localStorage.setItem('mc_p_v4', JSON.stringify(products));
+        localStorage.setItem('mc_s_v4', JSON.stringify(sales));
+        localStorage.setItem('mc_c_v4', JSON.stringify(closures));
+    }
+
+    function exportJSON() {
+        const b = new Blob([JSON.stringify({p:products, s:sales, c:closures})], {type:'application/json'});
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(b); a.download = 'MalaCopa.json'; a.click();
+    }
+
+    function importJSON(e) {
+        const r = new FileReader();
+        r.onload = (ev) => {
+            const d = JSON.parse(ev.target.result);
+            products = d.p; sales = d.s; closures = d.c;
+            save(); location.reload();
+        };
+        r.readAsText(e.target.files[0]);
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+    // Init
+    nav('vender');
+    updateStats();
+</script>
+
+</body>
+</html>
